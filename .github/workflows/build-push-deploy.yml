@@ -13,7 +13,7 @@ jobs:
       DOCKER_USER: ${{ secrets.DOCKER_USER }}
       DOCKER_PAT: ${{ secrets.DOCKER_PAT }}
       SSH_USER: ${{ secrets.SSH_USER }}
-      CLUSTER_HOST: ${{ secrets.CLUSTER_HOST }}
+      CLUSTER_HOST: ${{ secrets.SSH_HOST }}
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v6

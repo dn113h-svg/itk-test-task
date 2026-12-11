@@ -58,3 +58,9 @@ jobs:
               --set-string image.repository='$IMAGE' \
               --set-string image.tag='$IMAGE_TAG' \
               --wait --timeout 5m"
+
+      - name: Apply Traefic configuration
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            "$SSH_USER@$CLUSTER_HOST" \
+            "helm upgrade --install traefik traefik/traefik -n traefik --create-namespace -f ~/app-chart/traefik-values.yaml --wait --timeout 5m"

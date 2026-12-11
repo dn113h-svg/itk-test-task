@@ -27,7 +27,7 @@ jobs:
         run: |
           printf '%s' "$DOCKER_PAT" | docker login -u "$DOCKER_USER" --password-stdin
           docker image push "$IMAGE:$IMAGE_TAG"
-          docker image push "$IMAGE:latest
+          docker image push "$IMAGE:latest"
 
       - name: Verify Helm chart
         run: |

@@ -1,0 +1,7 @@
+replicaCount: 3
+
+image:
+  repository: barsymey/appimage
+  tag: latest
+
+author: maxim

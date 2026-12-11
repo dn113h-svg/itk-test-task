@@ -1,0 +1,21 @@
+deployment:
+  kind: DaemonSet
+
+updateStrategy:
+  rollingUpdate:
+    maxSurge: 0
+    maxUnavailable: 1
+
+ports:
+  web:
+    hostPort: 80
+  grafana:
+    port: 3000
+    hostPort: 3000
+    protocol: TCP
+    expose:
+      default: true
+
+service:
+  spec:
+    type: LoadBalancer

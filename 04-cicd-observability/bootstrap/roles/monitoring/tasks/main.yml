@@ -1,0 +1,2 @@
+- name: Install monitoring
+  ansible.builtin.command: helm install monitoring oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack -n monitoring --create-namespace --wait --timeout 15m

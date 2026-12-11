@@ -1,0 +1,20 @@
+- name: Install tools on Ubuntu 26.04 amd64
+  hosts: hosts
+  become: true
+  roles:
+  - docker
+  - kubectl
+  - minikube_install
+  - helm
+- name: Start Minikube and install charts
+  hosts: hosts
+  become: true
+  become_user: ubuntu
+  environment:
+    HOME: /home/ubuntu
+    KUBECONFIG: /home/ubuntu/.kube/config
+    PATH: /usr/local/bin:/usr/bin:/bin
+  roles:
+  - minikube
+  - monitoring
+  - traefik

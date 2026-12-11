@@ -1,0 +1,60 @@
+name: Build, push Docker image and Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  apply:
+    runs-on: ubuntu-26.04
+    env:
+      IMAGE: ${{ secrets.IMAGE_NAME }}
+      IMAGE_TAG: ${{ github.sha }}
+      DOCKER_USER: ${{ secrets.DOCKER_USER }}
+      DOCKER_PAT: ${{ secrets.DOCKER_PAT }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      CLUSTER_HOST: ${{ secrets.CLUSTER_HOST }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: 'azure/setup-helm@v4'
+
+      - name: Build image
+        run: docker build --platform linux/amd64,linux/arm64 -t "$IMAGE:$IMAGE_TAG" -t "$IMAGE:latest" ./01-application
+
+      - name: Push to DockerHub
+        run: |
+          printf '%s' "$DOCKER_PAT" | docker login -u "$DOCKER_USER" --password-stdin
+          docker image push "$IMAGE:$IMAGE_TAG"
+          docker image push "$IMAGE:latest
+
+      - name: Verify Helm chart
+        run: |
+          helm lint ./04-cicd-observability/helm-chart
+          helm template review ./04-cicd-observability/helm-chart
+
+      - name: Prepare SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          
+      - name: Copy Helm chart
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            "$SSH_USER@$CLUSTER_HOST" 'mkdir -p ~/app-chart'
+
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            -r ./04-cicd-observability/helm-chart/. \
+            "$SSH_USER@$CLUSTER_HOST:app-chart/"
+
+      - name: Deploy App
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            "$SSH_USER@$CLUSTER_HOST" \
+            "helm upgrade --install app ~/app-chart \
+              -n app-helm --create-namespace \
+              --set-string image.repository='$IMAGE' \
+              --set-string image.tag='$IMAGE_TAG' \
+              --wait --timeout 5m"

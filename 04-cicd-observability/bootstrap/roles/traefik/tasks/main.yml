@@ -1,10 +1,9 @@
 - name: Add Traefik repository
-  ansible.builtin.command: /usr/local/bin/helm repo add traefik https://traefik.github.io/charts
+  ansible.builtin.command: helm repo add traefik https://traefik.github.io/charts
     --force-update
   changed_when: false
 - name: Update Traefik repository
-  ansible.builtin.command: /usr/local/bin/helm repo update traefik
+  ansible.builtin.command: helm repo update traefik
   changed_when: false
 - name: Install Traefik
-  ansible.builtin.command: /usr/local/bin/helm upgrade --install traefik traefik/traefik
-    -n traefik --create-namespace --wait --timeout 10m
+  ansible.builtin.command: helm upgrade --install traefik traefik/traefik -n traefik --create-namespace

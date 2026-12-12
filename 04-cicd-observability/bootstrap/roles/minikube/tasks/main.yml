@@ -1,5 +1,5 @@
 - name: Start Minikube
-  ansible.builtin.command: /usr/local/bin/minikube start --cni=calico --wait=all --wait-timeout=10m
+  ansible.builtin.command: /usr/local/bin/minikube start --cni=calico --wait=apiserver --wait-timeout=10m
 - name: Select Minikube context
   ansible.builtin.command: /usr/local/bin/kubectl config use-context minikube
   changed_when: false

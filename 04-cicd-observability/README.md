@@ -14,6 +14,7 @@ kubectl get secret -n monitoring monitoring-grafana -o jsonpath="{.data.admin-pa
 7. prometheus-blackbox-exporter для сбора проб с приложения
 
 Настроить среду на виртуальной машине с доступом по ssh можно при помощи Ansible плэйбука в папке ./bootstrap
+HOST_ADDRESS в inventory.txt заменить на адрес ВМ
 
 ## Порядок развертки приложения
 

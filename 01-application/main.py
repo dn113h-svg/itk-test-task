@@ -17,7 +17,3 @@ def read_root():
 @app.get("/health", status_code=200)
 def read_root():
     return {"Healthy"}
-
-@app.get("/ready", status_code=200)
-def read_root():
-    return {"Ready"}

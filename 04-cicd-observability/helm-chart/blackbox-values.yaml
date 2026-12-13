@@ -1,0 +1,22 @@
+config:
+  modules:
+    app_health:
+      prober: http
+      timeout: 5s
+      http:
+        method: GET
+        preferred_ip_protocol: ip4
+        follow_redirects: false
+        valid_status_codes: [200]
+        
+serviceMonitor:
+  enabled: true
+  defaults:
+    labels:
+      release: monitoring
+    interval: 30s
+    scrapeTimeout: 10s
+    module: app_health
+  targets:
+    - name: app-health
+      url: http://app-service.app-helm.svc.cluster.local/health

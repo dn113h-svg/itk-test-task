@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: app-health-alert
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: app.health
+      rules:
+        - alert: AppHealthCheckFailed
+          expr: |
+            probe_success{
+              instance="http://app-service.{{ .Release.Namespace }}.svc.cluster.local/health"
+            } == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "App is down"

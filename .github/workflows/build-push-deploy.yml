@@ -21,7 +21,7 @@ jobs:
       - uses: 'azure/setup-helm@v4'
 
       - name: Build image
-        run: docker build --platform linux/amd64 -t "$IMAGE:$IMAGE_TAG" -t "$IMAGE:latest" ./01-application
+        run: docker buildx build --platform linux/amd64,linux/arm64 -t "$IMAGE:$IMAGE_TAG" -t "$IMAGE:latest" ./01-application
 
       - name: Push to DockerHub
         run: |
@@ -42,25 +42,24 @@ jobs:
           
       - name: Copy Helm chart
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
-            "$SSH_USER@$CLUSTER_HOST" 'mkdir -p ~/app-chart'
-
-          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
-            -r ./04-cicd-observability/helm-chart/. \
-            "$SSH_USER@$CLUSTER_HOST:app-chart/"
-
-      - name: Deploy App
-        run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
-            "$SSH_USER@$CLUSTER_HOST" \
-            "helm upgrade --install app ~/app-chart \
-              -n app-helm --create-namespace \
-              --set-string image.repository='$IMAGE' \
-              --set-string image.tag='$IMAGE_TAG' \
-              --wait --timeout 5m"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SSH_USER@$CLUSTER_HOST" 'mkdir -p ~/app-chart'
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no -r ./04-cicd-observability/helm-chart/. "$SSH_USER@$CLUSTER_HOST:app-chart/"
 
       - name: Apply Traefic configuration
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
-            "$SSH_USER@$CLUSTER_HOST" \
-            "helm upgrade --install traefik traefik/traefik -n traefik --create-namespace -f ~/app-chart/traefik-values.yaml --wait --timeout 5m"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SSH_USER@$CLUSTER_HOST" \
+            "helm upgrade --install traefik traefik/traefik -n traefik --create-namespace -f ~/app-chart/traefik-values.yaml"
+     
+      - name: Apply Blackbox configuration
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SSH_USER@$CLUSTER_HOST" \
+            "helm upgrade --install blackbox oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter -n monitoring --create-namespace -f ~/app-chart/blackbox-values.yaml"
+
+      - name: Deploy App
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SSH_USER@$CLUSTER_HOST" \
+            "helm upgrade --install app-helm ~/app-chart -n app-helm --create-namespace --set-string image.repository='$IMAGE' --set-string image.tag='$IMAGE_TAG' --wait --timeout 15m"
+
+      - name: Start Minikube tunnel
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SSH_USER@$CLUSTER_HOST" "minicube tunnel"

@@ -1,0 +1,2 @@
+- name: Install
+  ansible.builtin.command: helm upgrade --install blackbox -n monitoring oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter

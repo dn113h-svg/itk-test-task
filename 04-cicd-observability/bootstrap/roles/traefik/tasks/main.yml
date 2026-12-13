@@ -1,9 +1,8 @@
-- name: Add Traefik repository
-  ansible.builtin.command: helm repo add traefik https://traefik.github.io/charts
-    --force-update
+- name: Add repository
+  ansible.builtin.command: helm repo add traefik https://traefik.github.io/charts --force-update
   changed_when: false
-- name: Update Traefik repository
+- name: Update repository
   ansible.builtin.command: helm repo update traefik
   changed_when: false
-- name: Install Traefik
+- name: Install
   ansible.builtin.command: helm upgrade --install traefik traefik/traefik -n traefik --create-namespace
